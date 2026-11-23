@@ -1,0 +1,110 @@
+# Casos de uso e fluxos
+
+## Perfis de usuário
+
+| Perfil | Quem é na Coopersign | O que pode fazer |
+|---|---|---|
+| Administrador | Responsável pelo sistema | Tudo o que o gestor faz |
+| Gestor | Administração e financeiro | Cadastros, pedidos, ajustes de valor, fila, fechamento de conta, relatórios, usuários e aprovação de clientes |
+| Operador / finalizador | Valida os arquivos e opera as máquinas | Ver pedidos, validar (aprovar ou rejeitar), trabalhar na fila e registrar retrabalho |
+| Cliente | Empresa ou pessoa que encomenda serviços | Ver só os próprios pedidos, em andamento e no histórico |
+
+Cada perfil é conferido na API, rota por rota (middleware `autorizar`), e não só escondendo botões na tela.
+
+## Personas
+
+- **Gestor:** perde horas no fim de cada período cruzando planilhas para fechar o faturamento e tem medo de cobrar errado. Quer saber o que está em produção e fechar contas sem erro.
+- **Operador / finalizador:** organiza a fila de cabeça ou em papel, com prioridades que mudam o tempo todo e retrabalho sem registro. Quer saber o que imprimir primeiro.
+- **Cliente:** liga ou manda mensagem para saber se o pedido está pronto. Quer acompanhar sem precisar perguntar.
+
+## Casos de uso
+
+```mermaid
+flowchart LR
+    G([Gestor / Administrador])
+    O([Operador / Finalizador])
+    C([Cliente])
+
+    subgraph Sistema[Portal Coopersign]
+        UC1[Entrar no sistema]
+        UC2[Gerenciar cadastros<br/>clientes, máquinas, materiais, serviços]
+        UC3[Gerenciar usuários e<br/>aprovar cadastro de cliente]
+        UC4[Registrar pedido]
+        UC5[Calcular metragem e valor]
+        UC6[Ajustar valor com justificativa]
+        UC7[Validar pedido]
+        UC8[Trabalhar na fila da máquina]
+        UC9[Registrar retrabalho]
+        UC10[Fechar conta do cliente]
+        UC11[Ver relatórios e indicadores]
+        UC12[Cadastrar-se]
+        UC13[Acompanhar pedidos e histórico]
+    end
+
+    G --- UC1 & UC2 & UC3 & UC4 & UC6 & UC8 & UC10 & UC11
+    O --- UC1 & UC7 & UC8 & UC9
+    C --- UC1 & UC12 & UC13
+    UC4 -. inclui .-> UC5
+    UC7 -. envia para .-> UC8
+```
+
+| Caso de uso | Ator | Requisitos |
+|---|---|---|
+| Entrar no sistema e recuperar a senha | Todos | RF32, RF33 |
+| Gerenciar cadastros | Gestor | RF01 a RF04 |
+| Gerenciar usuários, convidar e aprovar clientes | Gestor | RF34 a RF37 |
+| Registrar pedido (com leitura das medidas do arquivo) | Gestor | RF05 a RF10 |
+| Ajustar valor | Gestor | RF11, RN13 |
+| Validar pedido | Operador / finalizador | RF12 a RF15 |
+| Trabalhar na fila | Operador e gestor | RF16 a RF19, RF22, RF23 |
+| Registrar retrabalho | Operador e gestor | RF20, RF21 |
+| Fechar conta e imprimir comprovante | Gestor | RF24, RF26 |
+| Ver relatórios e indicadores | Gestor | RF25, RF27, RF28 |
+| Cadastrar-se e acompanhar pedidos | Cliente | RF29 a RF31, RF36 |
+
+## Fluxos de negócio completos
+
+### 1. Do pedido à entrega
+
+```mermaid
+flowchart LR
+    A[Gestor registra o pedido] --> B{Finalizador valida}
+    B -- rejeita com motivo --> R[Rejeitado]
+    B -- aprova e escolhe a máquina --> F[Na fila da máquina]
+    F --> P[Em produção]
+    P -- voltar para a fila --> F
+    P --> C[Concluído]
+```
+
+1. O gestor escolhe cliente e material, informa as medidas (ou lê do arquivo), a quantidade, o prazo e a forma de pagamento. O sistema calcula a metragem e o valor na hora (RN03, RN04, RN16).
+2. O pedido aparece em **Validação técnica**. O finalizador confere o arquivo, anota observações e aprova, escolhendo uma máquina ativa (RN12), ou rejeita com o motivo.
+3. Aprovado, o pedido entra na fila da máquina, na posição do seu prazo (RN11). O gestor pode mudar a posição.
+4. O operador inicia e conclui o pedido. Todas as telas abertas atualizam na hora, sem recarregar.
+5. O cliente acompanha o status no portal.
+
+### 2. Conta do cliente e fechamento
+
+1. Pedidos com pagamento **em conta** concluídos acumulam na conta do cliente (RN08).
+2. O gestor abre **Fechamento de conta**, escolhe o período e vê todos os clientes com conta em aberto, ou busca um cliente.
+3. Ao fechar, os pedidos passam para **faturado** numa única transação: se outro usuário mudou a conta no meio, nada é gravado e o sistema pede para buscar de novo.
+4. O comprovante do fechamento sai pronto para imprimir.
+
+### 3. Cadastro e acompanhamento do cliente
+
+1. O cliente preenche o cadastro público. O sistema cria o cliente e a conta de acesso, que nasce inativa (RN14).
+2. O gestor aprova o cadastro em **Contas de clientes** e a conta passa a entrar.
+3. Outra opção: o gestor cria a conta e o sistema envia um convite por e-mail com link de uso único para o cliente criar a senha (RF35).
+4. Já com acesso, o cliente vê os pedidos em andamento e o histórico, só os dele (RN10).
+
+### 4. Retrabalho
+
+1. Um pedido concluído ou já faturado volta com problema causado pela cooperativa.
+2. O operador ou o gestor registra o retrabalho com motivo e custo (material e tinta perdidos). O pedido volta para a fila por prazo.
+3. O cliente não paga de novo (RN06). Ao terminar, o pedido volta ao status anterior.
+4. O custo aparece nos relatórios como gasto com retrabalho, com a lista dos retrabalhos do período.
+
+### Fluxos alternativos
+
+- **Máquina em manutenção:** não aparece como opção na aprovação.
+- **Clique duplo ou duas pessoas na mesma ação da fila:** só a primeira vale; a segunda recebe erro e a tela atualiza.
+- **Esqueci minha senha:** o sistema envia um link por e-mail, válido por tempo limitado e de uso único. A resposta é a mesma exista ou não o e-mail, para não revelar quem tem conta.

@@ -1,6 +1,7 @@
 **Portal Coopersign**
 
 - [[Início|Home]]
+- [[Visão do produto|Visao-do-Produto]]
 - [[Requisitos]]
 - [[Casos de uso e fluxos|Casos-de-Uso-e-Fluxos]]
 - [[Arquitetura]]

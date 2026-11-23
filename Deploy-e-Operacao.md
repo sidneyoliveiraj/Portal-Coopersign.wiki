@@ -80,6 +80,19 @@ Só é preciso numa instalação nova (outra cooperativa, outra nuvem ou recuper
 - **Prometheus:** coleta `/metrics` da API a cada 15 segundos pela rede interna do Docker. O `/metrics` não é acessível pela internet.
 - **Saúde:** `GET /api/health` responde `{"status":"OK"}` e é usado pelo deploy.
 
+## Backup do banco
+
+O serviço `backup` do compose de produção roda `pg_dump` ao subir e depois uma vez por dia. Os arquivos ficam em `~/coopersign/backups` na VM (`coopersign-AAAA-MM-DD.dump`, data em UTC) e os com mais de 14 dias são apagados sozinhos.
+
+A cópia fica no disco da própria VM: ela protege contra exclusão por engano e banco corrompido, mas não contra a perda da VM. Por isso, de vez em quando, baixe o arquivo mais recente para fora da VM (com `scp`) e guarde num lugar seguro e privado.
+
+Para restaurar um arquivo (sobrescreve os dados atuais):
+
+```bash
+docker compose cp backups/coopersign-AAAA-MM-DD.dump postgres:/tmp/restaurar.dump
+docker compose exec -T postgres pg_restore --clean --if-exists -U coopersign -d coopersign /tmp/restaurar.dump
+```
+
 ## Rotina na VM
 
 Comandos para diagnóstico, rodados na pasta `~/coopersign` da VM. Publicar versão nova é sempre pelo workflow.
@@ -87,5 +100,5 @@ Comandos para diagnóstico, rodados na pasta `~/coopersign` da VM. Publicar vers
 ```bash
 docker compose ps                 # containers e situação
 docker compose logs -f backend    # logs da API
-docker compose exec -T postgres pg_dump -U coopersign coopersign > backup-$(date +%F).sql   # cópia do banco
+ls -lh backups/                   # cópias do banco
 ```

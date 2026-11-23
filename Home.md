@@ -10,6 +10,7 @@ O sistema substitui as planilhas e os controles em papel no caminho de um pedido
 
 ## Páginas
 
+- [[Visão do produto|Visao-do-Produto]]: problema, origem da demanda, benchmark, público-alvo, objetivos e KPIs (do RFC)
 - [[Requisitos]]: requisitos funcionais e não funcionais, regras de negócio e o que ficou fora do escopo
 - [[Casos de uso e fluxos|Casos-de-Uso-e-Fluxos]]: perfis de usuário, casos de uso e os fluxos de negócio completos
 - [[Arquitetura]]: diagramas C4 (contexto, containers e componentes), camadas do backend e modelo de dados

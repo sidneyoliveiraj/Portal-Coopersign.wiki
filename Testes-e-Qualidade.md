@@ -7,7 +7,7 @@ Medida com Vitest e `@vitest/coverage-v8` (`npm run test:coverage`) em 22/11/202
 | Parte | Testes | Linhas | Ramos | Funções | Meta do Playbook |
 |---|---|---|---|---|---|
 | Backend | 287 | 94,6% | 87,4% | 95,8% | 75% |
-| Frontend | 65 | 46,9% | 44,2% | 36,0% | 25% |
+| Frontend | 68 | 45,1% | 42,8% | 35,6% | 25% |
 
 O CI publica os relatórios como artefatos (`cobertura-backend` e `cobertura-frontend`) e o SonarCloud mostra a cobertura do código novo em cada pull request.
 
@@ -31,6 +31,20 @@ As regras de cálculo e da fila foram escritas a partir dos testes: primeiro o c
 - **SonarCloud:** roda em todo pull request e na `main`, com Quality Gate (bugs, vulnerabilidades, pontos de atenção de segurança, duplicação e cobertura do código novo). Os PRs de deploy e de segurança só foram integrados com o Gate aprovado.
 - **Biome** no backend e **ESLint** no frontend, com falha no CI se houver erro.
 - **TypeScript estrito** nos dois lados; o build falha com erro de tipo.
+
+## Acessibilidade (WCAG 2.1)
+
+A WCAG 2.1 é norma Core do Playbook. As 13 telas principais (login, pedidos, novo pedido, validação, fila, fechamento, relatórios e cadastros) foram verificadas com o **axe-core**, nas regras WCAG 2.1 A e AA, em 22/11/2026:
+
+- **Primeira verificação:** só um tipo de problema, o contraste de cor. O texto cinza de apoio, os botões "Remover" e as etiquetas de status ficavam abaixo de 4,5:1.
+- **Correção (issue #18, PR #19):** o tema escurece as cores de etiquetas e botões coloridos e usa um cinza mais escuro no texto de apoio. Resultado: **nenhuma violação** nas 13 telas.
+
+O que já vinha dos componentes e do código:
+- todo campo de formulário tem rótulo ligado ao campo;
+- os botões só com ícone têm `aria-label` (ex.: "Abrir o menu", "Remover serviço");
+- a página declara o idioma (`lang="pt-BR"`);
+- a navegação funciona pelo teclado, com foco visível;
+- os erros aparecem em texto, não só pela cor.
 
 ## Revisão por pares
 

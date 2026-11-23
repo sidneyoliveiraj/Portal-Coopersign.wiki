@@ -9,6 +9,12 @@
 - **Convite e nova senha:** links de uso único e com validade. No banco fica só o hash do token. "Esqueci minha senha" responde igual exista ou não o e-mail, para não revelar quem tem conta.
 - **Cadastro público:** a conta do cliente nasce inativa e só entra depois da aprovação do gestor (RN14).
 
+## XSS e CSRF
+
+- **XSS:** o React escapa todo texto exibido e o código não usa `dangerouslySetInnerHTML`, então um nome de cliente com `<script>` aparece como texto.
+- **CSRF:** o token vai no cabeçalho `Authorization` de cada chamada, não em cookie. Um site de fora não consegue fazer o navegador enviar o token sozinho, e o CORS só aceita o domínio do sistema.
+- **Contrapartida:** o token fica no `localStorage` do navegador. Isso dispensa a proteção contra CSRF, mas exige o cuidado contra XSS acima; o token também expira em 8 horas.
+
 ## Isolamento entre organizações
 
 Cada registro pertence a uma organização (RN15). Três camadas garantem o isolamento:

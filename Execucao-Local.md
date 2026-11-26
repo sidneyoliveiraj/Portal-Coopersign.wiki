@@ -18,13 +18,14 @@ docker compose up -d
 # 2. Backend (API em http://localhost:3000)
 cd backend
 npm install
+npm run prisma:generate       # gera o cliente do Prisma (não vai para o Git)
 cp .env.example .env          # os valores padrão já funcionam com o banco do passo 1
 npx prisma migrate deploy     # cria as tabelas
 npx tsx prisma/seed.ts        # organização e usuários de teste
 npm run dev
 
 # 3. Frontend (em outro terminal; abre em http://localhost:5173)
-cd frontend
+cd ../frontend
 npm install
 npm run dev
 ```

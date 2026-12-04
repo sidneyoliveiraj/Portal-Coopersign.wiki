@@ -10,7 +10,7 @@ Registro das decisões que mudaram o projeto, no formato contexto → decisão �
 
 **Por quê.**
 - Uma linguagem só (TypeScript) no frontend e no backend, sem troca de contexto entre linguagens.
-- Express é pequeno e deixa a estrutura em camadas explícita (routes, controllers, services, repositories), sem a "mágica" de decorators do NestJS.
+- Express é pequeno e deixa a estrutura em camadas explícita (routes, controllers, services, repositories), sem a configuração por decorators do NestJS.
 - Tipagem estática pega erro de campo e de tipo antes de rodar.
 
 **Consequências.** As trocas anteriores não aproveitaram código, só a modelagem. A partir daqui a stack não mudou mais.
@@ -26,7 +26,7 @@ Registro das decisões que mudaram o projeto, no formato contexto → decisão �
 - O cliente gerado é tipado: consultar um campo que não existe é erro de compilação.
 - As *Client Extensions* permitem colocar o filtro de organização num lugar só (ADR-003).
 
-**Consequências.** O cliente gerado não vai para o Git; o CI roda `prisma generate` antes de compilar. Migrations que o `migrate dev` não consegue gerar sozinho (remover valor de enum) foram escritas à mão e conferidas com `prisma migrate diff`.
+**Consequências.** O cliente gerado não vai para o Git; o CI roda `prisma generate` antes de compilar. Migrations que o `migrate dev` não gera automaticamente (remoção de valor de enum) foram escritas à mão e conferidas com `prisma migrate diff`.
 
 ## ADR-003: multi-tenant por coluna `organizacao_id`
 
@@ -43,7 +43,7 @@ Registro das decisões que mudaram o projeto, no formato contexto → decisão �
 
 ## ADR-004: cobrança mínima de 1 m² por unidade (RN16)
 
-**Contexto.** Ao lançar um pedido real de peças pequenas, o valor calculado pela fórmula do RFC (preço × área) ficou bem abaixo do que a Coopersign cobra. Na prática, cada peça é cobrada como no mínimo 1 m².
+**Contexto.** Ao lançar um pedido real de peças pequenas, o valor calculado pela fórmula do RFC (preço × área) ficou abaixo do valor praticado pela Coopersign, que cobra cada peça como no mínimo 1 m².
 
 **Decisão (06/11/2026).** Nova regra RN16: metragem cobrada = maior valor entre (largura × altura) e 1, vezes a quantidade. A metragem real continua gravada e aparece nos relatórios ao lado da cobrada.
 
@@ -51,7 +51,7 @@ Registro das decisões que mudaram o projeto, no formato contexto → decisão �
 
 ## ADR-005: medidas lidas do arquivo no navegador (RF06)
 
-**Contexto.** O RF06 pedia obter as medidas "a partir do link do arquivo". Na prática a arte chega por WhatsApp, e-mail, WeTransfer ou pendrive, e os arquivos são pesados (centenas de MB).
+**Contexto.** O RF06 pedia obter as medidas "a partir do link do arquivo". A arte chega por WhatsApp, e-mail, WeTransfer ou pendrive, e os arquivos são pesados (centenas de MB).
 
 **Decisão.**
 - O botão "Ler dados do arquivo" abre o arquivo **no navegador** e lê as medidas de PDF, PNG, JPEG e TIFF. Nada é enviado ao servidor.
@@ -90,7 +90,7 @@ Registro das decisões que mudaram o projeto, no formato contexto → decisão �
 
 ## ADR-009: hospedagem em máquina virtual no Azure, região Chile Central
 
-**Contexto.** O Playbook proíbe plataformas que escondem a infraestrutura (Vercel, Netlify, Render) e pede produção estável até a divulgação das notas. A conta Azure for Students tem crédito de estudante e libera só algumas regiões.
+**Contexto.** A hospedagem precisa dar controle sobre a infraestrutura (plataformas como Vercel, Netlify e Render foram descartadas) e manter a produção estável. A conta Azure for Students tem crédito de estudante e libera só algumas regiões.
 
 **Decisão.** Uma VM Ubuntu 24.04 (`Standard_B2als_v2`, 2 vCPU e 4 GB) rodando tudo em Docker Compose: Caddy, frontend, API, PostgreSQL, Prometheus e Grafana.
 
@@ -98,16 +98,16 @@ Registro das decisões que mudaram o projeto, no formato contexto → decisão �
 
 **Consequências.**
 - Custo de cerca de US$ 47 por mês, coberto pelo crédito.
-- Controle total do ambiente (portas, proxy, certificados e monitoramento), que é o que a disciplina pede.
+- Controle total do ambiente (portas, proxy, certificados e monitoramento).
 - Os dados ficam fora do Brasil, o que a LGPD permite com as garantias adequadas (ver [[Segurança e LGPD|Seguranca-e-LGPD]]).
 - Se a Coopersign tiver um domínio próprio, basta trocar a variável `DOMINIO` e o Caddy emite o novo certificado.
 
 ## ADR-010: deploy pelo GitHub Actions com imagens por commit
 
-**Contexto.** Deploy manual por SSH ou FTP é proibido pelo Playbook, e era preciso conseguir voltar uma versão com segurança.
+**Contexto.** O deploy não pode depender de acesso manual ao servidor (SSH ou FTP) e precisa permitir voltar uma versão com segurança.
 
 **Decisão.**
-- Quando o CI passa na `main`, o workflow **Deploy** gera as imagens Docker com a tag do commit, publica no GitHub Container Registry e atualiza a VM. Ninguém entra na VM para publicar.
+- Quando o CI passa na `main`, o workflow **Deploy** gera as imagens Docker com a tag do commit, publica no GitHub Container Registry e atualiza a VM, sem acesso manual ao servidor.
 - Os segredos ficam no environment `producao` do GitHub; o `.env` da VM é montado pelo workflow.
 - Para voltar uma versão, roda-se o mesmo workflow manualmente informando o commit. A imagem daquele commit já existe e não é gerada de novo.
 

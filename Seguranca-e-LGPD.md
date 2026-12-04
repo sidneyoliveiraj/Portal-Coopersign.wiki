@@ -2,18 +2,18 @@
 
 ## Autenticação e acesso
 
-- **Senhas:** guardadas só como hash bcrypt. Nem o administrador consegue ver uma senha.
+- **Senhas:** armazenadas apenas como hash bcrypt.
 - **Login:** gera um token JWT assinado com o segredo do ambiente, com o usuário, a organização e o perfil, válido por 8 horas.
-- **Perfis:** cada rota da API declara quais perfis podem usá-la (`autorizar.middleware.ts`). Esconder um botão na tela não basta: a API recusa com 403.
+- **Perfis:** cada rota declara os perfis autorizados (`autorizar.middleware.ts`); acesso indevido recebe 403.
 - **Cliente:** as rotas do portal só devolvem pedidos ligados ao cliente do usuário logado (RN10).
 - **Convite e nova senha:** links de uso único e com validade. No banco fica só o hash do token. "Esqueci minha senha" responde igual exista ou não o e-mail, para não revelar quem tem conta.
 - **Cadastro público:** a conta do cliente nasce inativa e só entra depois da aprovação do gestor (RN14).
 
 ## XSS e CSRF
 
-- **XSS:** o React escapa todo texto exibido e o código não usa `dangerouslySetInnerHTML`, então um nome de cliente com `<script>` aparece como texto.
-- **CSRF:** o token vai no cabeçalho `Authorization` de cada chamada, não em cookie. Um site de fora não consegue fazer o navegador enviar o token sozinho, e o CORS só aceita o domínio do sistema.
-- **Contrapartida:** o token fica no `localStorage` do navegador. Isso dispensa a proteção contra CSRF, mas exige o cuidado contra XSS acima; o token também expira em 8 horas.
+- **XSS:** o React escapa todo texto renderizado e o código não usa `dangerouslySetInnerHTML`.
+- **CSRF:** o token é enviado no cabeçalho `Authorization`, não em cookie, e o CORS aceita apenas o domínio do sistema.
+- **Trade-off:** o token fica no `localStorage`. Isso elimina o vetor de CSRF, mas depende da proteção contra XSS; o token expira em 8 horas.
 
 ## Isolamento entre organizações
 
@@ -29,7 +29,7 @@ O tempo real segue a mesma regra: cada conexão do Socket.io entra só na sala d
 
 | Proteção | Onde |
 |---|---|
-| HTTPS com certificado Let's Encrypt renovado sozinho, HSTS | Caddy |
+| HTTPS com certificado Let's Encrypt com renovação automática, HSTS | Caddy |
 | `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, sem cabeçalho `Server` | Caddy |
 | `helmet`, sem `X-Powered-By`, corpo JSON de até 100 kb | API |
 | Limite de 10 erros de login a cada 15 min por IP e de 20 pedidos a cada 15 min nas rotas de conta | API (`lib/limites.ts`) |
@@ -52,7 +52,7 @@ O tempo real segue a mesma regra: cada conexão do Socket.io entra só na sala d
 | Cliente | CPF/CNPJ, contato, endereço | Não |
 | Usuário do sistema | Nome, e-mail, perfil e hash da senha | Sim |
 
-O sistema pede o mínimo: para lançar pedidos, basta o nome do cliente (princípio da necessidade). Os arquivos de arte, que podem ter dados de terceiros, não são enviados ao sistema.
+Para lançar pedidos, apenas o nome do cliente é obrigatório (princípio da necessidade). Os arquivos de arte, que podem conter dados de terceiros, não são enviados ao sistema.
 
 ### Finalidade e base legal
 

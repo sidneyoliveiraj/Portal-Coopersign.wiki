@@ -67,7 +67,7 @@ Os requisitos vêm do RFC aprovado no 7º semestre (v2.0). A coluna **Situação
 | RF32 | Login com e-mail e senha | Feito, com "Esqueci minha senha" por e-mail |
 | RF33 | Perfis de acesso: administrador, gestor, operador/finalizador e cliente | Feito |
 | RF34 | Gestor cadastra usuários e define perfis | Feito |
-| RF35 | Gestor cria a conta do cliente e envia convite por e-mail | Feito, com ajuste: o sistema gera um link de convite de uso único e com validade, e o gestor manda pelo WhatsApp, que é como a cooperativa fala com os clientes |
+| RF35 | Gestor cria a conta do cliente e envia convite por e-mail | Feito, com ajuste: o sistema gera um link de convite de uso único e com validade, enviado pelo gestor por WhatsApp |
 | RF36 | Cliente se cadastra por formulário público | Feito |
 | RF37 | Cadastro feito pelo cliente fica inativo até a aprovação do gestor | Feito |
 | RF38 | Várias organizações com dados isolados (multi-tenant) | Feito |
@@ -78,7 +78,7 @@ Os requisitos vêm do RFC aprovado no 7º semestre (v2.0). A coluna **Situação
 |---|---|---|
 | RNF01 | Resposta das operações principais abaixo de 300 ms | Tempo de resposta (p95) acompanhado no painel do Grafana |
 | RNF02 | Disponibilidade de 99% | Containers com reinício automático; o deploy confere `/api/health` depois de publicar |
-| RNF03 | 50 usuários simultâneos | API sem estado (JWT) e Postgres com pool de conexões |
+| RNF03 | 50 usuários simultâneos | API sem estado de sessão (JWT) e PostgreSQL com pool de conexões |
 | RNF04 | Autenticação com JWT | Token assinado com segredo do ambiente, válido por 8 horas |
 | RNF05 | HTTPS | Caddy com certificado Let's Encrypt e HSTS |
 | RNF06 | Interface responsiva | Menu recolhível e tabelas com rolagem lateral no celular |

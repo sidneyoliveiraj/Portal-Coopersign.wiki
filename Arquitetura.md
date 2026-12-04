@@ -1,6 +1,6 @@
 # Arquitetura
 
-A arquitetura é cliente-servidor: uma SPA em React conversa com uma API REST em Node.js/Express, que guarda os dados no PostgreSQL. O tempo real da fila usa Socket.io no mesmo servidor da API.
+Arquitetura cliente-servidor: SPA em React consumindo uma API REST em Node.js/Express, com dados no PostgreSQL. O tempo real da fila usa Socket.io no mesmo processo da API.
 
 A arquitetura é descrita com o modelo C4, conforme a seção 5.1 do RFC. O RFC previa o backend em Python/FastAPI; a implementação usa Node.js + TypeScript, decisão registrada na ADR-001 ([[Decisões técnicas|Decisoes-Tecnicas]]).
 
@@ -8,9 +8,9 @@ A arquitetura é descrita com o modelo C4, conforme a seção 5.1 do RFC. O RFC 
 
 [![C4 nível 1: diagrama de contexto](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/c4-nivel1-contexto.png)](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/c4-nivel1-contexto.png)
 
-Gestor, operador/finalizador e cliente usam o sistema pelo navegador. Por e-mail (SMTP) o sistema envia só o link de nova senha. O convite do cliente é um link gerado na tela "Contas de clientes", que o gestor manda pelo WhatsApp.
+Gestor, operador/finalizador e cliente acessam o sistema pelo navegador. O único e-mail enviado (SMTP) é o link de redefinição de senha; o convite do cliente é um link gerado em "Contas de clientes" e enviado pelo gestor por WhatsApp.
 
-Os arquivos de arte não passam pelo servidor. O navegador lê as medidas do arquivo localmente e o sistema guarda só a referência (nome, link ou origem).
+Os arquivos de arte não passam pelo servidor: o navegador lê as medidas localmente e o sistema armazena apenas a referência do arquivo (nome, link ou origem).
 
 ## Nível 2: containers
 
@@ -39,11 +39,11 @@ Em produção, os containers rodam com Docker Compose numa máquina virtual Ubun
 Responsabilidades das camadas:
 
 - **Routes** (`backend/src/routes`): definem caminho, perfis permitidos e limites de tentativa.
-- **Controllers** (`backend/src/controllers`): convertem erros de negócio em respostas HTTP (400, 404, 409). Não têm regra de negócio.
-- **Services** (`backend/src/services`): regras de negócio em funções que recebem o cliente do banco por parâmetro. Nos testes, recebem um banco falso, então a regra é testada sem PostgreSQL.
-- **Repositories** (`backend/src/repositories`): as consultas. Ações concorrentes (iniciar, concluir, fechar conta) usam `updateMany` com o status esperado no `where` e conferem quantas linhas mudaram, para que duas requisições simultâneas não gravem a mesma transição.
-- **`lib/prisma-tenant.ts`**: extensão do Prisma que acrescenta `organizacao_id` do token em toda consulta, para nenhum código esquecer o filtro (RN15).
-- **`lib/tempo-real.ts`**: cada usuário entra na sala da própria organização. Quando um pedido muda, só a organização dele é avisada e as telas buscam os dados de novo.
+- **Controllers** (`backend/src/controllers`): convertem erros de negócio em respostas HTTP (400, 404, 409), sem regra de negócio.
+- **Services** (`backend/src/services`): regras de negócio em funções que recebem o cliente do banco por parâmetro, o que permite testá-las com um cliente falso, sem PostgreSQL.
+- **Repositories** (`backend/src/repositories`): consultas ao banco. Ações concorrentes (iniciar, concluir, fechar conta) usam `updateMany` com o status esperado no `where` e conferem quantas linhas mudaram, para que duas requisições simultâneas não gravem a mesma transição.
+- **`lib/prisma-tenant.ts`**: extensão do Prisma que aplica o `organizacao_id` do token em todas as consultas (RN15).
+- **`lib/tempo-real.ts`**: cada conexão entra na sala da própria organização; quando um pedido muda, só essa sala recebe o aviso e as telas recarregam os dados pela API (ADR-007).
 
 ### Frontend
 
@@ -67,6 +67,19 @@ Outros pontos do modelo:
 
 - Status do pedido: `AGUARDANDO_VALIDACAO`, `NA_FILA`, `EM_PRODUCAO`, `CONCLUIDO`, `RETRABALHO`, `FATURADO`, `REJEITADO`.
 - Pedido, cliente, material e máquina se ligam por chave estrangeira composta `(organizacao_id, id)`. Assim o banco também impede um pedido de apontar para o cliente de outra organização.
-- Valores e medidas usam `DECIMAL`, não ponto flutuante, para não errar centavos.
-- O token de convite e de nova senha é salvo só como hash, com validade e data de uso.
+- Valores e medidas usam `DECIMAL`, não ponto flutuante, para evitar erro de arredondamento.
+- O token de convite e de nova senha é armazenado apenas como hash, com validade e data de uso.
 - O esquema completo está em `backend/prisma/schema.prisma` e as 20 migrations em `backend/prisma/migrations`.
+
+## Atributos de qualidade
+
+| Atributo | Como é atendido | Limitação atual |
+|---|---|---|
+| Robustez | Validação de entrada nos services; erros de negócio convertidos em 400, 404 e 409; tratador central de erros na API, que responde 500 sem expor detalhes internos; transações nas operações com várias gravações (fechamento de conta, fila, cadastro) | — |
+| Disponibilidade | `restart: unless-stopped` em todos os containers; a API só inicia depois do healthcheck do PostgreSQL; o deploy confere `/api/health` após publicar | Instância única: manutenção da VM interrompe o sistema |
+| Resiliência | Backup diário do banco com retenção de 14 dias; rollback pelo workflow Deploy com o commit anterior; migrations aplicadas na inicialização da API | O backup fica no disco da própria VM |
+| Desempenho | Tempo de resposta (p95), erros 5xx e atraso do event loop monitorados no Grafana; o evento de tempo real carrega só o aviso, e cada tela busca apenas os dados da própria organização | — |
+| Escalabilidade | API sem estado de sessão (JWT); várias organizações na mesma instalação (multi-tenant) | O Socket.io roda em uma instância; escalar horizontalmente exige um adapter compartilhado (ex.: Redis) |
+| Extensibilidade | Camadas separadas, com o mesmo caminho para cada funcionalidade nova (route → controller → service → repository); esquema versionado por migrations | — |
+
+**Consistência e disponibilidade (CAP).** Há um único PostgreSQL, sem réplicas. O sistema prioriza consistência: transações e concorrência otimista (ADR-008) impedem gravações conflitantes no fechamento de conta e na fila. Se o banco ficar indisponível, a API responde erro em vez de servir dados desatualizados.

@@ -85,7 +85,7 @@ Os testes do backend não precisam do banco: os services recebem um cliente do b
 
 1. Altere `backend/prisma/schema.prisma`.
 2. Rode `npx prisma migrate dev --name descricao_da_mudanca`. A migration é criada em `prisma/migrations` e aplicada no banco local.
-3. Faça commit da migration junto com o código. Em produção ela é aplicada sozinha quando a nova versão sobe.
+3. Faça commit da migration junto com o código. Em produção ela é aplicada automaticamente na inicialização da nova versão.
 
 ## Como contribuir
 

@@ -9,12 +9,12 @@
 | Operador / finalizador | Valida os arquivos e opera as máquinas | Ver pedidos, validar (aprovar ou rejeitar), trabalhar na fila e registrar retrabalho |
 | Cliente | Empresa ou pessoa que encomenda serviços | Ver só os próprios pedidos, em andamento e no histórico |
 
-Cada perfil é conferido na API, rota por rota (middleware `autorizar`), e não só escondendo botões na tela.
+A autorização é feita na API, por rota (middleware `autorizar`).
 
 ## Personas
 
 - **Gestor:** perde horas no fim de cada período cruzando planilhas para fechar o faturamento e tem medo de cobrar errado. Quer saber o que está em produção e fechar contas sem erro.
-- **Operador / finalizador:** organiza a fila de cabeça ou em papel, com prioridades que mudam o tempo todo e retrabalho sem registro. Quer saber o que imprimir primeiro.
+- **Operador / finalizador:** organiza a fila de memória ou em papel, com prioridades que mudam com frequência e retrabalho sem registro. Quer saber o que imprimir primeiro.
 - **Cliente:** liga ou manda mensagem para saber se o pedido está pronto. Quer acompanhar sem precisar perguntar.
 
 ## Casos de uso
@@ -69,10 +69,10 @@ flowchart TB
     P --> C[Concluído]
 ```
 
-1. O gestor escolhe cliente e material, informa as medidas (ou lê do arquivo), a quantidade, o prazo e a forma de pagamento. O sistema calcula a metragem e o valor na hora (RN03, RN04, RN16).
+1. O gestor escolhe cliente e material, informa as medidas (ou lê do arquivo), a quantidade, o prazo e a forma de pagamento. O sistema calcula a metragem e o valor durante a digitação (RN03, RN04, RN16).
 2. O pedido aparece em **Validação técnica**. O finalizador confere o arquivo, anota observações e aprova, escolhendo uma máquina ativa (RN12), ou rejeita com o motivo.
 3. Aprovado, o pedido entra na fila da máquina, na posição do seu prazo (RN11). O gestor pode mudar a posição.
-4. O operador inicia e conclui o pedido. Todas as telas abertas atualizam na hora, sem recarregar.
+4. O operador inicia e conclui o pedido. A fila é atualizada em tempo real em todas as sessões abertas (RF22).
 5. O cliente acompanha o status no portal.
 
 ### 2. Conta do cliente e fechamento
@@ -85,8 +85,8 @@ flowchart TB
 ### 3. Cadastro e acompanhamento do cliente
 
 1. O cliente preenche o cadastro público. O sistema cria o cliente e a conta de acesso, que nasce inativa (RN14).
-2. O gestor aprova o cadastro em **Contas de clientes** e a conta passa a entrar.
-3. Outra opção: o gestor cria a conta em **Contas de clientes** e o sistema gera um link de convite, de uso único e com validade. O gestor manda o link pelo WhatsApp e o cliente cria a própria senha (RF35). O RFC previa o convite por e-mail. Mudou porque a cooperativa já conversa com os clientes pelo WhatsApp.
+2. O gestor aprova o cadastro em **Contas de clientes** e o acesso é liberado.
+3. Alternativa: o gestor cria a conta em **Contas de clientes** e o sistema gera um link de convite, de uso único e com validade, que o gestor envia por WhatsApp; o cliente define a própria senha (RF35, alterado em relação ao RFC, que previa envio por e-mail).
 4. Já com acesso, o cliente vê os pedidos em andamento e o histórico, só os dele (RN10).
 
 ### 4. Retrabalho

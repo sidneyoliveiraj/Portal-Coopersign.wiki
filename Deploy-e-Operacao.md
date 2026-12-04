@@ -4,9 +4,9 @@
 
 | Ambiente | Onde | Para quê |
 |---|---|---|
-| Desenvolvimento | Máquina do desenvolvedor, com PostgreSQL no Docker e dados do seed (ver [[Execução local|Execucao-Local]]) | Programar e testar sem tocar nos dados reais |
+| Desenvolvimento | Máquina do desenvolvedor, com PostgreSQL no Docker e dados do seed (ver [[Execução local|Execucao-Local]]) | Desenvolvimento e testes, isolados da produção |
 | CI | GitHub Actions, a cada pull request e a cada push na `main` | Lint, build, testes com cobertura e SonarCloud |
-| Produção | VM no Azure, https://coopersign.chilecentral.cloudapp.azure.com | Uso real pela Coopersign |
+| Produção | VM no Azure, https://coopersign.chilecentral.cloudapp.azure.com | Operação da Coopersign |
 
 ## Pipeline
 
@@ -29,7 +29,7 @@ Roda em todo pull request e em todo push na `main`:
 
 ### Deploy (`.github/workflows/deploy.yml`)
 
-Começa sozinho quando o CI termina com sucesso num push na `main` deste repositório. Nunca roda para código vindo de fork.
+Inicia automaticamente quando o CI termina com sucesso num push na `main` deste repositório. Não roda para código vindo de fork.
 
 1. **imagens:** gera as imagens `portal-coopersign-backend` e `portal-coopersign-frontend` com a tag do commit e publica no GitHub Container Registry. Se a imagem daquele commit já existe, não gera de novo.
 2. **publicar** (environment `producao`):
@@ -82,9 +82,9 @@ Só é preciso numa instalação nova (outra cooperativa, outra nuvem ou recuper
 
 ## Backup do banco
 
-O serviço `backup` do compose de produção roda `pg_dump` ao subir e depois uma vez por dia. Os arquivos ficam em `~/coopersign/backups` na VM (`coopersign-AAAA-MM-DD.dump`, data em UTC) e os com mais de 14 dias são apagados sozinhos.
+O serviço `backup` do compose de produção roda `pg_dump` ao subir e depois uma vez por dia. Os arquivos ficam em `~/coopersign/backups` na VM (`coopersign-AAAA-MM-DD.dump`, data em UTC) e os arquivos com mais de 14 dias são removidos automaticamente.
 
-A cópia fica no disco da própria VM: ela protege contra exclusão por engano e banco corrompido, mas não contra a perda da VM. Por isso, de vez em quando, baixe o arquivo mais recente para fora da VM (com `scp`) e guarde num lugar seguro e privado.
+A cópia fica no disco da própria VM: ela protege contra exclusão por engano e banco corrompido, mas não contra a perda da VM. Por isso, o arquivo mais recente deve ser copiado periodicamente para fora da VM (com `scp`) e guardado em local seguro.
 
 Para restaurar um arquivo (sobrescreve os dados atuais):
 

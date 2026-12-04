@@ -26,8 +26,8 @@ npx prisma migrate deploy     # cria as tabelas
 npx tsx prisma/seed.ts        # organização e usuários de teste
 npm run dev
 
-# 3. Frontend (em outro terminal; abre em http://localhost:5173)
-cd ../frontend
+# 3. Frontend (em outro terminal, aberto na pasta Portal-Coopersign; abre em http://localhost:5173)
+cd frontend
 npm install
 npm run dev
 ```
@@ -60,6 +60,8 @@ Sem `SMTP_HOST` no `.env`, a API não envia e-mail: o link de nova senha aparece
 - **Erro dizendo que não encontra `src/generated/prisma`:** faltou rodar `npm run prisma:generate` dentro de `backend`.
 
 ## Testes e verificações
+
+A partir da pasta Portal-Coopersign:
 
 ```bash
 # backend

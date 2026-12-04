@@ -2,12 +2,12 @@
 
 ## Cobertura
 
-Medida com Vitest e `@vitest/coverage-v8` (`npm run test:coverage`) em 22/11/2026:
+Medida com Vitest e `@vitest/coverage-v8` (`npm run test:coverage`) em 04/12/2026, na versão da `main`:
 
 | Parte | Testes | Linhas | Ramos | Funções | Meta do Playbook |
 |---|---|---|---|---|---|
-| Backend | 287 | 94,6% | 87,4% | 95,8% | 75% |
-| Frontend | 68 | 45,1% | 42,8% | 35,6% | 25% |
+| Backend | 288 | 94,6% | 87,6% | 95,8% | 75% |
+| Frontend | 68 | 48,1% | 46,8% | 37,2% | 25% |
 
 O CI publica os relatórios como artefatos (`cobertura-backend` e `cobertura-frontend`) e o SonarCloud mostra a cobertura do código novo em cada pull request.
 

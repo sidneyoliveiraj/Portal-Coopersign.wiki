@@ -86,7 +86,7 @@ Os requisitos vêm do RFC aprovado no 7º semestre (v2.0). A coluna **Situação
 | RNF08 | Deploy automatizado por CI/CD | GitHub Actions (ver [[Deploy e operação|Deploy-e-Operacao]]) |
 | RNF09 | Containerização | Docker e Docker Compose |
 | RNF10 | 75% de cobertura no backend com TDD | Acima de 94% de linhas |
-| RNF11 | 25% de cobertura no frontend | Acima de 40% de linhas |
+| RNF11 | 25% de cobertura no frontend | Acima de 45% de linhas |
 | RNF12 | Análise estática com SonarCloud no CI | Quality Gate em todo PR |
 | RNF13 | Monitoramento com Prometheus e Grafana | Endpoint de métricas interno e painel "API Coopersign" |
 | RNF14 | PostgreSQL | PostgreSQL 16 |

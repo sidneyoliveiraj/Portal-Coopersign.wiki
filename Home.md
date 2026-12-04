@@ -13,7 +13,7 @@ O sistema substitui as planilhas e os controles em papel no caminho de um pedido
 - [[Visão do produto|Visao-do-Produto]]: problema, origem da demanda, benchmark, público-alvo, objetivos e KPIs (do RFC)
 - [[Requisitos]]: requisitos funcionais e não funcionais, regras de negócio e o que ficou fora do escopo
 - [[Casos de uso e fluxos|Casos-de-Uso-e-Fluxos]]: perfis de usuário, casos de uso e os fluxos de negócio completos
-- [[Arquitetura]]: diagramas C4 (contexto, containers e componentes), camadas do backend e modelo de dados
+- [[Arquitetura]]: diagramas C4 (contexto, containers, componentes e implantação), camadas do backend e modelo de dados
 - [[Decisões técnicas|Decisoes-Tecnicas]]: registro das decisões (ADRs) sobre stack, banco, multi-tenant, mudanças de requisito, deploy
 - [[Deploy e operação|Deploy-e-Operacao]]: pipeline CI/CD, como publicar, como voltar uma versão, monitoramento
 - [[Execução local|Execucao-Local]]: como rodar o projeto na sua máquina e rodar os testes
@@ -27,4 +27,4 @@ O sistema substitui as planilhas e os controles em papel no caminho de um pedido
 - **Backend:** Node.js + TypeScript + Express 5, em camadas (routes → controllers → services → repositories), Prisma 7.
 - **Banco:** PostgreSQL 16, multi-tenant por `organizacao_id`.
 - **Infra:** Docker, GitHub Actions (CI e deploy), máquina virtual no Azure com Caddy (HTTPS), Prometheus e Grafana.
-- **Qualidade:** Vitest (backend com mais de 94% de cobertura de linhas, frontend acima de 40%), Biome e ESLint, SonarCloud com Quality Gate no PR.
+- **Qualidade:** Vitest (backend com mais de 94% de cobertura de linhas, frontend acima de 45%), Biome e ESLint, SonarCloud com Quality Gate no PR.

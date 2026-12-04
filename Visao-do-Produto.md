@@ -1,10 +1,10 @@
 # Visão do produto
 
-Trecho do RFC aprovado no 7º semestre (proposta de 19/03/2026, autor Sidney Cardoso de Oliveira Junior). As demais seções do RFC foram detalhadas nas outras páginas desta Wiki: [[Requisitos]], [[Casos de uso e fluxos|Casos-de-Uso-e-Fluxos]], [[Arquitetura]] e [[Segurança e LGPD|Seguranca-e-LGPD]].
+Conteúdo baseado no RFC aprovado no 7º semestre (proposta de 19/03/2026, autor Sidney Cardoso de Oliveira Junior). As demais seções do RFC foram detalhadas nas outras páginas desta Wiki: [[Requisitos]], [[Casos de uso e fluxos|Casos-de-Uso-e-Fluxos]], [[Arquitetura]] e [[Segurança e LGPD|Seguranca-e-LGPD]].
 
 ## Contexto e Problema
 
-A Coopersign é uma cooperativa que atua com impressão digital de grandes formatos, recorte eletrônico e acabamentos gráficos. Sua operação envolve múltiplas máquinas (plotters, impressoras de grande formato, máquinas de recorte), diversos tipos de materiais (vinil, lona, adesivo, ACM) e um fluxo constante de pedidos de clientes recorrentes e pontuais.
+A Coopersign é uma cooperativa que atua com impressão digital de grandes formatos e recorte eletrônico. Sua operação envolve múltiplas máquinas (plotters, impressoras de grande formato, máquinas de recorte), diversos tipos de materiais (vinil, lona, adesivo, ACM) e um fluxo constante de pedidos de clientes recorrentes e pontuais.
 
 **Quem sofre com o problema:** Os operadores de produção, o finalizador (responsável pela validação técnica dos arquivos), a gestão administrativa/financeira da cooperativa e, indiretamente, os clientes que dependem de prazos.
 

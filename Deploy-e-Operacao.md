@@ -58,7 +58,7 @@ Os valores ficam só no GitHub (**Settings → Environments → producao**). O m
 | Secret | `JWT_SECRET` | Assinatura dos tokens de login |
 | Secret | `GRAFANA_SENHA` | Senha do usuário `admin` do Grafana |
 | Secret | `ADMIN_EMAIL`, `ADMIN_SENHA` | Primeiro administrador (a senha precisa ter pelo menos 12 caracteres) |
-| Secret | `SMTP_USUARIO`, `SMTP_SENHA` | Conta de e-mail que envia convites e recuperação de senha |
+| Secret | `SMTP_USUARIO`, `SMTP_SENHA` | Conta de e-mail que envia os links de nova senha |
 | Secret | `VM_HOST`, `VM_USUARIO`, `VM_CHAVE_SSH` | Acesso do workflow à VM |
 | Variable | `DOMINIO` | Endereço do site; o Caddy emite o certificado para ele |
 | Variable | `ORGANIZACAO_CADASTRO_ID`, `ORGANIZACAO_NOME` | Organização que recebe os cadastros públicos |

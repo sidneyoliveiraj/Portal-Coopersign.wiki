@@ -5,7 +5,7 @@ Endereço: https://coopersign.chilecentral.cloudapp.azure.com. Funciona no compu
 ## Primeiro acesso
 
 - **Equipe:** o gestor cria o usuário em **Usuários**, escolhe o perfil e define uma senha inicial. Se a pessoa esquecer, o gestor gera um "Link de nova senha" (vale 24 horas).
-- **Cliente:** pode se cadastrar em "Sou cliente e quero criar uma conta", na tela de login; o gestor aprova em **Contas de clientes**. O gestor também pode criar a conta e mandar o convite por e-mail.
+- **Cliente:** pode se cadastrar em "Sou cliente e quero criar uma conta", na tela de login; o gestor aprova em **Contas de clientes**. O gestor também pode criar a conta: o sistema gera um link de convite e o gestor manda pelo WhatsApp.
 - **Esqueceu a senha:** "Esqueci minha senha" na tela de login. O link chega por e-mail e vale uma vez.
 
 ## Gestor

@@ -67,7 +67,7 @@ Os requisitos vêm do RFC aprovado no 7º semestre (v2.0). A coluna **Situação
 | RF32 | Login com e-mail e senha | Feito, com "Esqueci minha senha" por e-mail |
 | RF33 | Perfis de acesso: administrador, gestor, operador/finalizador e cliente | Feito |
 | RF34 | Gestor cadastra usuários e define perfis | Feito |
-| RF35 | Gestor cria a conta do cliente e envia convite por e-mail | Feito (link de uso único com validade) |
+| RF35 | Gestor cria a conta do cliente e envia convite por e-mail | Feito, com ajuste: o sistema gera um link de convite de uso único e com validade, e o gestor manda pelo WhatsApp, que é como a cooperativa fala com os clientes |
 | RF36 | Cliente se cadastra por formulário público | Feito |
 | RF37 | Cadastro feito pelo cliente fica inativo até a aprovação do gestor | Feito |
 | RF38 | Várias organizações com dados isolados (multi-tenant) | Feito |

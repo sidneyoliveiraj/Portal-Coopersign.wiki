@@ -1,30 +1,24 @@
 # Arquitetura
 
-A arquitetura é cliente-servidor: uma SPA em React conversa com uma API REST em Node.js/Express, que guarda os dados no PostgreSQL. O tempo real da fila usa Socket.io no mesmo servidor da API. Os diagramas seguem o modelo C4.
+A arquitetura é cliente-servidor: uma SPA em React conversa com uma API REST em Node.js/Express, que guarda os dados no PostgreSQL. O tempo real da fila usa Socket.io no mesmo servidor da API.
+
+Os diagramas seguem o modelo C4, no mesmo padrão do RFC (seção 5.1), feitos no Structurizr. O RFC assinado mostra a API em Python/FastAPI. A troca para Node.js + TypeScript está registrada na ADR-001, em [[Decisões técnicas|Decisoes-Tecnicas]], e os diagramas abaixo mostram o sistema como foi construído. Clique numa imagem para abrir em tamanho real.
 
 ## Nível 1: contexto
 
-```mermaid
-flowchart TB
-    gestor([Gestor / Administrador<br/>cadastra pedidos, fecha contas, vê relatórios])
-    operador([Operador / Finalizador<br/>valida arquivos e trabalha na fila])
-    cliente([Cliente<br/>acompanha os próprios pedidos])
+[![C4 nível 1: diagrama de contexto](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/c4-nivel1-contexto.png)](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/c4-nivel1-contexto.png)
 
-    sistema[[Portal Coopersign<br/>pedidos, validação, fila por máquina,<br/>faturamento e acompanhamento]]
-
-    email[(Gmail SMTP<br/>convites e recuperação de senha)]
-    rede[(Rede da cooperativa<br/>arquivos de arte)]
-
-    gestor --> sistema
-    operador --> sistema
-    cliente --> sistema
-    sistema -->|envia e-mails| email
-    sistema -. guarda só a referência .-> rede
-```
+Gestor, operador/finalizador e cliente usam o sistema pelo navegador. Por e-mail (SMTP) o sistema envia só o link de nova senha. O convite do cliente é um link gerado na tela "Contas de clientes", que o gestor manda pelo WhatsApp.
 
 Os arquivos de arte não passam pelo servidor. O navegador lê as medidas do arquivo localmente e o sistema guarda só a referência (nome, link ou origem).
 
 ## Nível 2: containers
+
+[![C4 nível 2: diagrama de containers](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/c4-nivel2-containers.png)](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/c4-nivel2-containers.png)
+
+### Implantação em produção
+
+Em produção, os containers rodam numa máquina virtual do Azure com Docker Compose:
 
 ```mermaid
 flowchart LR
@@ -60,6 +54,12 @@ flowchart LR
 
 ## Nível 3: componentes da API
 
+[![C4 nível 3: componentes da API](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/c4-nivel3-componentes.png)](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/c4-nivel3-componentes.png)
+
+### O caminho de uma requisição dentro da API
+
+O diagrama abaixo detalha o nível 3 com as peças que o C4 resume: os middlewares, o tempo real e as métricas.
+
 ```mermaid
 flowchart TB
     req([Requisição HTTP]) --> mw
@@ -67,7 +67,7 @@ flowchart TB
         mw[Middlewares<br/>helmet, limite de tentativas,<br/>autenticar JWT, autorizar perfil,<br/>injetar organização]
         routes[Routes<br/>uma por recurso]
         ctrl[Controllers<br/>leem a requisição e devolvem<br/>o status HTTP certo]
-        svc[Services<br/>regras de negócio: cálculo,<br/>fila, faturamento, acesso]
+        svc[Services<br/>regras de negócio: cálculo,<br/>fila, fechamento de conta, acesso]
         repo[Repositories<br/>consultas Prisma]
         rt[Tempo real<br/>Socket.io por organização]
         met[Métricas<br/>prom-client]
@@ -92,55 +92,17 @@ flowchart TB
 
 ## Modelo de dados
 
-```mermaid
-erDiagram
-    ORGANIZACAO ||--o{ USUARIO : tem
-    ORGANIZACAO ||--o{ CLIENTE : tem
-    ORGANIZACAO ||--o{ MAQUINA : tem
-    ORGANIZACAO ||--o{ MATERIAL : tem
-    ORGANIZACAO ||--o{ SERVICO_ADICIONAL : tem
-    ORGANIZACAO ||--o{ PEDIDO : tem
-    CLIENTE ||--o{ PEDIDO : faz
-    CLIENTE |o--o{ USUARIO : "acessa como"
-    MATERIAL ||--o{ PEDIDO : usa
-    MAQUINA |o--o{ PEDIDO : produz
-    PEDIDO ||--o{ PEDIDO_SERVICO : inclui
-    SERVICO_ADICIONAL ||--o{ PEDIDO_SERVICO : "é cobrado em"
-    PEDIDO ||--o{ RETRABALHO : tem
-    PEDIDO ||--o{ AJUSTE_VALOR : tem
-    USUARIO ||--o{ TOKEN_ACESSO : recebe
+[![Modelo de dados (DER)](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/modelo-de-dados.png)](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/modelo-de-dados.png)
 
-    PEDIDO {
-        uuid id
-        uuid organizacao_id
-        enum status
-        decimal largura
-        decimal altura
-        int quantidade
-        string arquivo_url
-        enum forma_pagamento
-        datetime prazo_entrega
-        decimal metragem_total
-        decimal valor_base
-        decimal valor_total
-        int posicao_fila
-        datetime iniciado_em
-        datetime concluido_em
-    }
-    RETRABALHO {
-        uuid id
-        string motivo
-        decimal custo_operacional
-        enum status_origem
-    }
-    TOKEN_ACESSO {
-        uuid id
-        enum tipo
-        string token_hash
-        datetime expira_em
-        datetime usado_em
-    }
-```
+O DER segue o padrão do RFC (seção 5.2), com as tabelas e colunas do banco como está hoje (`backend/prisma/schema.prisma`). Em relação ao DER do RFC, mudou o seguinte:
+
+- os ids passaram a ser UUID;
+- entrou a tabela `token_acesso`, para os links de convite e de nova senha;
+- o retrabalho guarda o custo operacional e o status de onde o pedido saiu;
+- a aprovação do cadastro feito pelo próprio cliente fica no usuário (`ativo`);
+- o pedido ganhou os campos da validação e da fila: observação técnica, motivo da rejeição, posição na fila, início e conclusão.
+
+Outros pontos do modelo:
 
 - Status do pedido: `AGUARDANDO_VALIDACAO`, `NA_FILA`, `EM_PRODUCAO`, `CONCLUIDO`, `RETRABALHO`, `FATURADO`, `REJEITADO`.
 - Pedido, cliente, material e máquina se ligam por chave estrangeira composta `(organizacao_id, id)`. Assim o banco também impede um pedido de apontar para o cliente de outra organização.

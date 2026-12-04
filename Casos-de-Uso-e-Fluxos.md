@@ -5,7 +5,7 @@
 | Perfil | Quem é na Coopersign | O que pode fazer |
 |---|---|---|
 | Administrador | Responsável pelo sistema | Tudo o que o gestor faz |
-| Gestor | Administração e financeiro | Cadastros, pedidos, ajustes de valor, fila, fechamento de conta, relatórios, usuários e aprovação de clientes |
+| Gestor | Administração e financeiro | Cadastros, pedidos, ajustes de valor, validação, fila, retrabalho, fechamento de conta, relatórios, usuários e aprovação de clientes |
 | Operador / finalizador | Valida os arquivos e opera as máquinas | Ver pedidos, validar (aprovar ou rejeitar), trabalhar na fila e registrar retrabalho |
 | Cliente | Empresa ou pessoa que encomenda serviços | Ver só os próprios pedidos, em andamento e no histórico |
 
@@ -19,34 +19,25 @@ Cada perfil é conferido na API, rota por rota (middleware `autorizar`), e não 
 
 ## Casos de uso
 
-```mermaid
-flowchart LR
-    G([Gestor / Administrador])
-    O([Operador / Finalizador])
-    C([Cliente])
+Os diagramas são os do RFC (seção 2.2, Figura 1), feitos em PlantUML, um por ator. Clique numa imagem para abrir em tamanho real.
 
-    subgraph Sistema[Portal Coopersign]
-        UC1[Entrar no sistema]
-        UC2[Gerenciar cadastros<br/>clientes, máquinas, materiais, serviços]
-        UC3[Gerenciar usuários e<br/>aprovar cadastro de cliente]
-        UC4[Registrar pedido]
-        UC5[Calcular metragem e valor]
-        UC6[Ajustar valor com justificativa]
-        UC7[Validar pedido]
-        UC8[Trabalhar na fila da máquina]
-        UC9[Registrar retrabalho]
-        UC10[Fechar conta do cliente]
-        UC11[Ver relatórios e indicadores]
-        UC12[Cadastrar-se]
-        UC13[Acompanhar pedidos e histórico]
-    end
+**Gestor e administrador** (o administrador herda tudo o que o gestor faz)
 
-    G --- UC1 & UC2 & UC3 & UC4 & UC6 & UC8 & UC10 & UC11
-    O --- UC1 & UC7 & UC8 & UC9
-    C --- UC1 & UC12 & UC13
-    UC4 -. inclui .-> UC5
-    UC7 -. envia para .-> UC8
-```
+[![Casos de uso do gestor e do administrador](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/casos-de-uso-gestor.png)](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/casos-de-uso-gestor.png)
+
+**Operador / finalizador**
+
+[![Casos de uso do operador e finalizador](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/casos-de-uso-operador.png)](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/casos-de-uso-operador.png)
+
+**Cliente**
+
+[![Casos de uso do cliente](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/casos-de-uso-cliente.png)](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/casos-de-uso-cliente.png)
+
+No sistema entregue, três pontos ficaram diferentes do diagrama:
+
+- O gestor também valida pedidos e registra retrabalho. A API libera os dois perfis, porque na cooperativa quem faz isso depende do dia.
+- "Ajustar pedido" virou ajuste de valor com justificativa e troca da forma de pagamento. As medidas não mudam depois que o pedido é salvo.
+- O retrabalho devolve o pedido para a fila da máquina, e não para a validação.
 
 | Caso de uso | Ator | Requisitos |
 |---|---|---|
@@ -55,7 +46,7 @@ flowchart LR
 | Gerenciar usuários, convidar e aprovar clientes | Gestor | RF34 a RF37 |
 | Registrar pedido (com leitura das medidas do arquivo) | Gestor | RF05 a RF10 |
 | Ajustar valor | Gestor | RF11, RN13 |
-| Validar pedido | Operador / finalizador | RF12 a RF15 |
+| Validar pedido | Operador / finalizador e gestor | RF12 a RF15 |
 | Trabalhar na fila | Operador e gestor | RF16 a RF19, RF22, RF23 |
 | Registrar retrabalho | Operador e gestor | RF20, RF21 |
 | Fechar conta e imprimir comprovante | Gestor | RF24, RF26 |
@@ -64,10 +55,12 @@ flowchart LR
 
 ## Fluxos de negócio completos
 
+A linha Web Apps do Playbook pede ao menos três fluxos de negócio completos. Os quatro abaixo seguem o fluxo principal e os fluxos alternativos do RFC (seções 3.1 e 3.2), do jeito que funcionam no sistema.
+
 ### 1. Do pedido à entrega
 
 ```mermaid
-flowchart LR
+flowchart TB
     A[Gestor registra o pedido] --> B{Finalizador valida}
     B -- rejeita com motivo --> R[Rejeitado]
     B -- aprova e escolhe a máquina --> F[Na fila da máquina]
@@ -93,7 +86,7 @@ flowchart LR
 
 1. O cliente preenche o cadastro público. O sistema cria o cliente e a conta de acesso, que nasce inativa (RN14).
 2. O gestor aprova o cadastro em **Contas de clientes** e a conta passa a entrar.
-3. Outra opção: o gestor cria a conta e o sistema envia um convite por e-mail com link de uso único para o cliente criar a senha (RF35).
+3. Outra opção: o gestor cria a conta em **Contas de clientes** e o sistema gera um link de convite, de uso único e com validade. O gestor manda o link pelo WhatsApp e o cliente cria a própria senha (RF35). O RFC previa o convite por e-mail. Mudou porque a cooperativa já conversa com os clientes pelo WhatsApp.
 4. Já com acesso, o cliente vê os pedidos em andamento e o histórico, só os dele (RN10).
 
 ### 4. Retrabalho

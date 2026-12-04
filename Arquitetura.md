@@ -18,30 +18,9 @@ Os arquivos de arte não passam pelo servidor. O navegador lê as medidas do arq
 
 ### Implantação em produção
 
-Em produção, os containers rodam numa máquina virtual do Azure com Docker Compose:
+Diagrama de implantação do C4: onde cada container roda em produção. Todos ficam numa máquina virtual Ubuntu 24.04 no Azure, cada um num container do Docker Compose. O e-mail sai pelo Gmail.
 
-```mermaid
-flowchart LR
-    usuario([Navegador])
-
-    subgraph VM[Máquina virtual no Azure - Docker Compose]
-        caddy[Caddy<br/>HTTPS e proxy reverso]
-        front[Frontend<br/>React + Vite servido por nginx]
-        api[API<br/>Node.js + TypeScript + Express 5<br/>REST e Socket.io]
-        db[(PostgreSQL 16)]
-        prom[Prometheus<br/>coleta métricas a cada 15 s]
-        graf[Grafana<br/>painel API Coopersign]
-    end
-
-    usuario -->|HTTPS 443| caddy
-    caddy -->|/| front
-    caddy -->|/grafana| graf
-    front -->|/api e /socket.io| api
-    api -->|SQL via Prisma| db
-    prom -->|/metrics, rede interna| api
-    graf --> prom
-    api -->|SMTP 587| gmail[(Gmail)]
-```
+[![C4: diagrama de implantação em produção](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/c4-implantacao.png)](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/c4-implantacao.png)
 
 | Container | Tecnologia | Papel |
 |---|---|---|
@@ -49,6 +28,7 @@ flowchart LR
 | Frontend | React, Vite, Mantine, nginx sem root | Telas. O nginx entrega os arquivos estáticos e repassa `/api` e `/socket.io` para a API |
 | API | Node.js 22, Express 5, Prisma 7, Socket.io | Regras de negócio, autenticação, eventos em tempo real e métricas |
 | Banco | PostgreSQL 16 | Dados de todas as organizações, separados por `organizacao_id` |
+| Backup | PostgreSQL 16 (`pg_dump`) | Copia o banco uma vez por dia para a pasta `backups` da máquina virtual e apaga as cópias com mais de 14 dias |
 | Prometheus | Prometheus 2.55 | Lê as métricas da API pela rede interna. O `/metrics` não fica exposto na internet |
 | Grafana | Grafana 11 | Painel com API no ar, requisições por rota, tempo de resposta, erros 5xx, memória e event loop |
 
@@ -56,26 +36,7 @@ flowchart LR
 
 [![C4 nível 3: componentes da API](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/c4-nivel3-componentes.png)](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/c4-nivel3-componentes.png)
 
-### O caminho de uma requisição dentro da API
-
-O diagrama abaixo detalha o nível 3 com as peças que o C4 resume: os middlewares, o tempo real e as métricas.
-
-```mermaid
-flowchart TB
-    req([Requisição HTTP]) --> mw
-    subgraph API
-        mw[Middlewares<br/>helmet, limite de tentativas,<br/>autenticar JWT, autorizar perfil,<br/>injetar organização]
-        routes[Routes<br/>uma por recurso]
-        ctrl[Controllers<br/>leem a requisição e devolvem<br/>o status HTTP certo]
-        svc[Services<br/>regras de negócio: cálculo,<br/>fila, fechamento de conta, acesso]
-        repo[Repositories<br/>consultas Prisma]
-        rt[Tempo real<br/>Socket.io por organização]
-        met[Métricas<br/>prom-client]
-    end
-    mw --> routes --> ctrl --> svc --> repo --> db[(PostgreSQL)]
-    ctrl -. depois de alterar pedido .-> rt
-    mw -. conta requisições .-> met
-```
+Como cada parte da API funciona:
 
 - **Routes** (`backend/src/routes`): definem caminho, perfis permitidos e limites de tentativa.
 - **Controllers** (`backend/src/controllers`): convertem erros de negócio em respostas HTTP (400, 404, 409). Não têm regra de negócio.

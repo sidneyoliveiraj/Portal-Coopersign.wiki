@@ -2,7 +2,7 @@
 
 A arquitetura é cliente-servidor: uma SPA em React conversa com uma API REST em Node.js/Express, que guarda os dados no PostgreSQL. O tempo real da fila usa Socket.io no mesmo servidor da API.
 
-Os diagramas seguem o modelo C4, no mesmo padrão do RFC (seção 5.1), feitos no Structurizr. O RFC assinado mostra a API em Python/FastAPI. A troca para Node.js + TypeScript está registrada na ADR-001, em [[Decisões técnicas|Decisoes-Tecnicas]], e os diagramas abaixo mostram o sistema como foi construído. Clique numa imagem para abrir em tamanho real.
+A arquitetura é descrita com o modelo C4, conforme a seção 5.1 do RFC. O RFC previa o backend em Python/FastAPI; a implementação usa Node.js + TypeScript, decisão registrada na ADR-001 ([[Decisões técnicas|Decisoes-Tecnicas]]).
 
 ## Nível 1: contexto
 
@@ -18,7 +18,7 @@ Os arquivos de arte não passam pelo servidor. O navegador lê as medidas do arq
 
 ### Implantação em produção
 
-Diagrama de implantação do C4: onde cada container roda em produção. Todos ficam numa máquina virtual Ubuntu 24.04 no Azure, cada um num container do Docker Compose. O e-mail sai pelo Gmail.
+Em produção, os containers rodam com Docker Compose numa máquina virtual Ubuntu 24.04 no Azure (região Chile Central). O envio de e-mail usa o SMTP do Gmail.
 
 [![C4: diagrama de implantação em produção](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/c4-implantacao.png)](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/c4-implantacao.png)
 
@@ -36,12 +36,12 @@ Diagrama de implantação do C4: onde cada container roda em produção. Todos f
 
 [![C4 nível 3: componentes da API](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/c4-nivel3-componentes.png)](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/c4-nivel3-componentes.png)
 
-Como cada parte da API funciona:
+Responsabilidades das camadas:
 
 - **Routes** (`backend/src/routes`): definem caminho, perfis permitidos e limites de tentativa.
 - **Controllers** (`backend/src/controllers`): convertem erros de negócio em respostas HTTP (400, 404, 409). Não têm regra de negócio.
 - **Services** (`backend/src/services`): regras de negócio em funções que recebem o cliente do banco por parâmetro. Nos testes, recebem um banco falso, então a regra é testada sem PostgreSQL.
-- **Repositories** (`backend/src/repositories`): as consultas. Ações concorrentes (iniciar, concluir, fechar conta) usam `updateMany` com o status esperado no `where` e conferem quantas linhas mudaram, para dois cliques não gravarem duas vezes.
+- **Repositories** (`backend/src/repositories`): as consultas. Ações concorrentes (iniciar, concluir, fechar conta) usam `updateMany` com o status esperado no `where` e conferem quantas linhas mudaram, para que duas requisições simultâneas não gravem a mesma transição.
 - **`lib/prisma-tenant.ts`**: extensão do Prisma que acrescenta `organizacao_id` do token em toda consulta, para nenhum código esquecer o filtro (RN15).
 - **`lib/tempo-real.ts`**: cada usuário entra na sala da própria organização. Quando um pedido muda, só a organização dele é avisada e as telas buscam os dados de novo.
 
@@ -55,7 +55,7 @@ Como cada parte da API funciona:
 
 [![Modelo de dados (DER)](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/modelo-de-dados.png)](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/modelo-de-dados.png)
 
-O DER segue o padrão do RFC (seção 5.2), com as tabelas e colunas do banco como está hoje (`backend/prisma/schema.prisma`). Em relação ao DER do RFC, mudou o seguinte:
+O DER reflete o esquema atual (`backend/prisma/schema.prisma`). Alterações em relação ao DER do RFC (seção 5.2):
 
 - os ids passaram a ser UUID;
 - entrou a tabela `token_acesso`, para os links de convite e de nova senha;

@@ -6,7 +6,7 @@
 - Docker com Docker Compose, para o PostgreSQL. No Windows e no Mac, o Docker Desktop precisa estar aberto.
 - Git
 
-Passo a passo testado do zero em 04/12/2026: clone novo numa pasta com espaço e acento no caminho, Windows 11 com PowerShell, Node.js 22.20 e Docker Desktop. Todos os passos e os comandos de teste desta página funcionaram sem ajuste.
+Ambiente validado em 04/12/2026: clone limpo em caminho com espaço e acento, Windows 11 (PowerShell 5.1), Node.js 22.20 e Docker Desktop.
 
 ## Passo a passo
 
@@ -26,13 +26,13 @@ npx prisma migrate deploy     # cria as tabelas
 npx tsx prisma/seed.ts        # organização e usuários de teste
 npm run dev
 
-# 3. Frontend (em outro terminal, aberto na pasta Portal-Coopersign; abre em http://localhost:5173)
+# 3. Frontend, em outro terminal na raiz do repositório (http://localhost:5173)
 cd frontend
 npm install
 npm run dev
 ```
 
-Depois abra `http://localhost:5173` e entre com `admin@coopersign.dev` e a senha `senha123`. O seed também cria um cliente, materiais, máquinas e serviços adicionais, então dá para registrar um pedido e seguir o fluxo completo.
+Acesse `http://localhost:5173` com `admin@coopersign.dev` e a senha `senha123`. O seed também cria cliente, materiais, máquinas e serviços adicionais, suficientes para executar o fluxo completo de um pedido.
 
 Os comandos funcionam no PowerShell, no Git Bash e no terminal do Linux e do Mac. No Prompt de Comando (cmd) do Windows, troque `cp` por `copy`.
 
@@ -61,7 +61,7 @@ Sem `SMTP_HOST` no `.env`, a API não envia e-mail: o link de nova senha aparece
 
 ## Testes e verificações
 
-A partir da pasta Portal-Coopersign:
+Na raiz do repositório:
 
 ```bash
 # backend

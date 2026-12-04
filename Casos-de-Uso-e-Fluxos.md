@@ -19,7 +19,7 @@ Cada perfil é conferido na API, rota por rota (middleware `autorizar`), e não 
 
 ## Casos de uso
 
-Os diagramas são os do RFC (seção 2.2, Figura 1), feitos em PlantUML, um por ator. Clique numa imagem para abrir em tamanho real.
+Diagramas de casos de uso do RFC (seção 2.2, Figura 1), um por ator.
 
 **Gestor e administrador** (o administrador herda tudo o que o gestor faz)
 
@@ -33,9 +33,9 @@ Os diagramas são os do RFC (seção 2.2, Figura 1), feitos em PlantUML, um por 
 
 [![Casos de uso do cliente](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/casos-de-uso-cliente.png)](https://raw.githubusercontent.com/wiki/sidneyoliveiraj/Portal-Coopersign/images/casos-de-uso-cliente.png)
 
-No sistema entregue, três pontos ficaram diferentes do diagrama:
+Diferenças entre a implementação e os diagramas:
 
-- O gestor também valida pedidos e registra retrabalho. A API libera os dois perfis, porque na cooperativa quem faz isso depende do dia.
+- O gestor também valida pedidos e registra retrabalho. A API autoriza os dois perfis, porque na cooperativa essas tarefas são feitas por quem estiver disponível.
 - "Ajustar pedido" virou ajuste de valor com justificativa e troca da forma de pagamento. As medidas não mudam depois que o pedido é salvo.
 - O retrabalho devolve o pedido para a fila da máquina, e não para a validação.
 
@@ -55,7 +55,7 @@ No sistema entregue, três pontos ficaram diferentes do diagrama:
 
 ## Fluxos de negócio completos
 
-A linha Web Apps do Playbook pede ao menos três fluxos de negócio completos. Os quatro abaixo seguem o fluxo principal e os fluxos alternativos do RFC (seções 3.1 e 3.2), do jeito que funcionam no sistema.
+Fluxos implementados, derivados do fluxo principal e dos fluxos alternativos do RFC (seções 3.1 e 3.2).
 
 ### 1. Do pedido à entrega
 

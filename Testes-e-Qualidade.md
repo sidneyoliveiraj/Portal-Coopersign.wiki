@@ -4,7 +4,7 @@
 
 Medida com Vitest e `@vitest/coverage-v8` (`npm run test:coverage`) em 04/12/2026, na versão da `main`:
 
-| Parte | Testes | Linhas | Ramos | Funções | Meta do Playbook |
+| Parte | Testes | Linhas | Ramos | Funções | Meta (RNF10, RNF11) |
 |---|---|---|---|---|---|
 | Backend | 288 | 94,6% | 87,6% | 95,8% | 75% |
 | Frontend | 68 | 48,1% | 46,8% | 37,2% | 25% |
@@ -34,7 +34,7 @@ As regras de cálculo e da fila foram escritas a partir dos testes: primeiro o c
 
 ## Acessibilidade (WCAG 2.1)
 
-A WCAG 2.1 é norma Core do Playbook. As 13 telas principais (login, pedidos, novo pedido, validação, fila, fechamento, relatórios e cadastros) foram verificadas com o **axe-core**, nas regras WCAG 2.1 A e AA, em 22/11/2026:
+As 13 telas principais (login, pedidos, novo pedido, validação, fila, fechamento, relatórios e cadastros) foram verificadas com o **axe-core** contra as regras WCAG 2.1 níveis A e AA, em 22/11/2026:
 
 - **Primeira verificação:** só um tipo de problema, o contraste de cor. O texto cinza de apoio, os botões "Remover" e as etiquetas de status ficavam abaixo de 4,5:1.
 - **Correção (issue #18, PR #19):** o tema escurece as cores de etiquetas e botões coloridos e usa um cinza mais escuro no texto de apoio. Resultado: **nenhuma violação** nas 13 telas.
